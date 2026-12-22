@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "artefact": "assessment",
+  "requirements": [
+    {
+      "id": "owned-database",
+      "kind": "database",
+      "port": "pool",
+      "contract": "CONTRACT.md",
+      "compatibility": "PostgreSQL 18 through a pg-compatible pool; an Assessment-owned schema named assessment; separate migration, runtime and diagnostic roles; row-level tenant isolation; transactional outbox; encrypted data and backups with a recovery point of at most 15 minutes and recovery within 4 hours.",
+      "optional": false,
+      "failureBehavior": "Refuse affected operations and report unavailable; never substitute ephemeral state or report an uncommitted change as successful."
+    },
+    {
+      "id": "host-utc-assurance",
+      "kind": "utc-synchronisation",
+      "port": "clock.now() and timeAssurance()",
+      "contract": "CONTRACT.md",
+      "compatibility": "Infrastructure-owned UTC synchronisation with independently evidenced assurance; no system-clock fallback.",
+      "optional": false,
+      "failureBehavior": "Hold timing-sensitive operations with assessment.time-unavailable and reconcile actual receipt times."
+    }
+  ]
+}
