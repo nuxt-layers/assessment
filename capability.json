@@ -1,0 +1,321 @@
+{
+  "schemaVersion": "1",
+  "name": "@nuxt-layers/assessment",
+  "version": "0.0.0",
+  "classification": "domain",
+  "status": "target-contract",
+  "provides": [
+    {
+      "capability": "AssessmentService",
+      "contractVersion": "1",
+      "interfaces": [
+        "instrument-governance",
+        "attempt-eligibility",
+        "submission-evidence",
+        "marking-and-finality",
+        "appeals-and-corrections",
+        "external-evidence-acceptance",
+        "assessment-results",
+        "assessment-history",
+        "assessment-change",
+        "assessment-http",
+        "assessment-errors",
+        "assessment-settings",
+        "assessment-jobs",
+        "assessment-report-source",
+        "assessment-presentation",
+        "help-resources",
+        "internationalisation-resources",
+        "assessment-discovery",
+        "assessment-diagnostics"
+      ]
+    }
+  ],
+  "requires": [
+    {
+      "capability": "IamIntegration",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "caller-resolution",
+        "access-decision-port"
+      ],
+      "purpose": "Caller resolution and access decisions; the published contract does not yet offer them."
+    },
+    {
+      "capability": "Clock",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "current-time",
+        "temporal-arithmetic"
+      ],
+      "purpose": "Temporal arithmetic; the host supplies assured current time."
+    },
+    {
+      "capability": "Configuration",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "effective-settings",
+        "setting-declaration"
+      ],
+      "purpose": "Effective settings and setting declarations."
+    },
+    {
+      "capability": "Policy",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "policy-definition-intake",
+        "policy-evaluation"
+      ],
+      "purpose": "Governed policy custody and evaluation."
+    },
+    {
+      "capability": "UuidGenerator",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "generate-uuid"
+      ],
+      "purpose": "Identifiers of owned records."
+    },
+    {
+      "capability": "Cryptographic",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "content-digests"
+      ],
+      "purpose": "Revision and evidence commitments."
+    },
+    {
+      "capability": "ErrorNormalisation",
+      "contractVersion": "^1",
+      "optional": false,
+      "interfaces": [
+        "normalise-error"
+      ],
+      "purpose": "Safe error projection."
+    },
+    {
+      "capability": "Audit",
+      "contractVersion": "^0",
+      "optional": false,
+      "interfaces": [
+        "evidence-intake"
+      ],
+      "purpose": "Accountable evidence custody."
+    },
+    {
+      "capability": "Logging",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "diagnostic-intake"
+      ],
+      "purpose": "Diagnostic delivery."
+    },
+    {
+      "capability": "Privacy",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "disclosure-constraint",
+        "retention-coordination"
+      ],
+      "purpose": "Disclosure, rights and retention constraints."
+    },
+    {
+      "capability": "ContentSecurity",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "assessment-request",
+        "assessment-query"
+      ],
+      "purpose": "Screening of untrusted content."
+    },
+    {
+      "capability": "Scheduler",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": false,
+      "interfaces": [
+        "schedule-registration",
+        "occurrence-dispatch"
+      ],
+      "purpose": "Runs deadline and reconciliation tasks."
+    },
+    {
+      "capability": "MessageQueue",
+      "contractVersion": "^0",
+      "optional": false,
+      "interfaces": [
+        "message-handoff"
+      ],
+      "purpose": "Delivery of committed events."
+    },
+    {
+      "capability": "LegalCompliance",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "qualified-constraint",
+        "hold-instruction"
+      ],
+      "purpose": "Applicable legal constraints and holds."
+    },
+    {
+      "capability": "Course",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "learning-outcomes"
+      ],
+      "purpose": "Course-linked mode."
+    },
+    {
+      "capability": "Enrolment",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "enrolment-status"
+      ],
+      "purpose": "Course-linked eligibility."
+    },
+    {
+      "capability": "Verification",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "issuer-trust"
+      ],
+      "purpose": "External evidence reliance."
+    },
+    {
+      "capability": "Integrations",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "provider-operation"
+      ],
+      "purpose": "Remote provider evidence."
+    },
+    {
+      "capability": "StorageService",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "staged-transfer",
+        "file-delivery"
+      ],
+      "purpose": "File mode."
+    },
+    {
+      "capability": "Media",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "media-reference-admission"
+      ],
+      "purpose": "Media references."
+    },
+    {
+      "capability": "PublisherService",
+      "contractVersion": "^2",
+      "optional": true,
+      "interfaces": [
+        "publication-query"
+      ],
+      "purpose": "Published content."
+    },
+    {
+      "capability": "Workflow",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "approval-outcome"
+      ],
+      "purpose": "Actions with a binding procedure."
+    },
+    {
+      "capability": "Notifications",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "notice-intake"
+      ],
+      "purpose": "Optional notices."
+    },
+    {
+      "capability": "Search",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "search-query"
+      ],
+      "purpose": "Reusable free-text discovery."
+    },
+    {
+      "capability": "SemanticPresentationTheme",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "effective-theme"
+      ],
+      "purpose": "Required by the optional screens."
+    },
+    {
+      "capability": "UI",
+      "contractVersion": "^1",
+      "optional": true,
+      "interfaces": [
+        "component-library"
+      ],
+      "purpose": "Required by the optional screens."
+    },
+    {
+      "capability": "Localisation",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "translation-handoff"
+      ],
+      "purpose": "Managed translation of approved variants."
+    },
+    {
+      "capability": "Observability",
+      "contractVersion": null,
+      "contractStatus": "unpublished",
+      "optional": true,
+      "interfaces": [
+        "signal-intake"
+      ],
+      "purpose": "Selected monitoring."
+    }
+  ],
+  "publicExports": [
+    ".",
+    "./nuxt",
+    "./nuxt/server",
+    "./testing"
+  ]
+}
