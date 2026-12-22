@@ -65,6 +65,9 @@ interface Assessment {
   receiveUpstreamChange(change: UpstreamChange): Promise<Outcome<Receipt>>
   close(): Promise<void>                           // stop admission, checkpoint work, release connections
 }
+type AssessmentOperations = {          // one member per row of the operation tables, same name
+  [name: string]: (call: Call, input: never) => Promise<Outcome<unknown>>   // exact I and R: see tables
+}
 interface Readiness {
   state: 'ready' | 'degraded' | 'unavailable'
   modes: readonly Mode[]                           // modes that can admit work now
@@ -169,9 +172,16 @@ interface PolicyResult {
   rules: Readonly<Record<string, unknown>>; reasons: string[]
   procedure?: { required: boolean; reference?: string }
 }
+interface PolicyDefinition { id: string; version: number; facts: Readonly<Record<string, unknown>>;
+  outcomes: string[]; invariants: string[] }
+interface PolicyRecord { id: string; revision: string; scope: PolicyRequest['scope'];
+  rules: PolicyResult['rules']; effective: NonNullable<PolicyResult['effective']>; provenance: string }
+interface PolicyChange { policyId: string; expectedRevision: string; scope: PolicyRequest['scope'];
+  effective: NonNullable<PolicyResult['effective']>; rules: PolicyResult['rules']; purpose: string;
+  procedureRef?: string }
 ```
 
-`PolicyDefinition` is `{ id, version, facts, outcomes, invariants }`; `PolicyRecord` is `{ id, revision, scope, rules, effective, provenance }`; `PolicyChange` is `{ policyId, expectedRevision, scope, effective, rules, purpose, procedureRef? }`. `conflict`, `invalid` and `unknown` on a mandatory rule hold the action. Confirmed absence (`not-applicable`) differs from `unknown`. Neither side calls back into the other's pending operation.
+`conflict`, `invalid` and `unknown` on a mandatory rule hold the action. Confirmed absence (`not-applicable`) differs from `unknown`. Neither side calls back into the other's pending operation.
 
 ### Provider contracts and ownership
 
@@ -390,7 +400,7 @@ Errors are RFC 9457 `application/problem+json` with `status`, `title`, `code`, `
 |---|---|---|---|
 | `importInstruments` | `POST /imports` | `bank:manage` | `Command<InstrumentPackage & Owner>` → `WorkItem` |
 | `exportAssessment` | `POST /exports` | `export:request` | `Command<ExportRequest>` → `WorkItem` |
-| `getExportContent` | `GET /exports/:id/content` | `export:request` | `{ id }` → file stream |
+| `getExportContent` | `GET /exports/:id/content` | `export:request` | `{ id }` → `ExportContent` |
 | `getOperation` | `GET /operations/:id` | `operation:read` | `{ id }` → `WorkItem` |
 | `cancelOperation` | `POST /operations/:id/cancel` | `operation:cancel` | `Command<Reason>` → `WorkItem` |
 | `getReportSource` | `GET /report-source` | `report:read` | `ReportQuery` → `ReportSource` |
@@ -595,6 +605,7 @@ interface InstrumentPackage { schema: 'assessment.instruments'; version: 1;
   items: ItemFields[]; instruments: InstrumentFields[]; validateOnly: boolean }
 interface ExportRequest { selection: 'instruments' | 'results' | 'history' | 'measures'; format: 'json' | 'csv';
   filter?: Record<string, string> }
+interface ExportContent { contentType: string; filename: string; body: ReadableStream<Uint8Array> }
 interface ReportQuery { from: Instant; to: Instant; timeZone: string; measures: string[];
   dimensions?: ('instrument' | 'version' | 'kind' | 'group' | 'finality' | 'reliance' | 'assessor' | 'source')[] }
 interface ReportSource { asOf: Instant; revision: string; coverage: 'complete' | 'partial' | 'unknown'
@@ -723,7 +734,13 @@ Names: `bank.share`, `bank.revoke`, `instrument.publish`, `instrument.withdraw`,
 
 Release, correction, withdrawal, unblinding and disposal take effect only after custody is acknowledged; risk-selected protected access and export require custody before disclosure. Meanwhile the receipt is `held` with `evidence: 'pending'`, or the call fails with `assessment.evidence-custody-pending`; authority is re-checked before the effect.
 
-`Diagnostic` is `{ source: 'assessment', type: 'assessment.log.<name>', severity, resource?, operationId?, code?, at, durationMs?, correlationId?, dependency? }`. Names: `validation-rejected` (info), `revision-conflict` (info), `access-denied`, `provider-unavailable`, `screening-delayed`, `trust-stale`, `deadline-missed`, `work-retry`, `outbox-delayed`, `capacity-limited` (warning), `audit-pending`, `reconciliation-failed`, `unexpected-failure` (error), `migration-failed`, `integrity-failed` (critical). Diagnostics never contain responses, keys, diagnoses or tokens. A logging failure degrades health and reverses nothing.
+```ts
+interface Diagnostic { source: 'assessment'; type: `assessment.log.${string}`;
+  severity: 'info' | 'warning' | 'error' | 'critical'; at: string; resource?: { type: string; id: string };
+  operationId?: string; code?: string; durationMs?: number; correlationId?: string; dependency?: string }
+```
+
+Names: `validation-rejected` (info), `revision-conflict` (info), `access-denied`, `provider-unavailable`, `screening-delayed`, `trust-stale`, `deadline-missed`, `work-retry`, `outbox-delayed`, `capacity-limited` (warning), `audit-pending`, `reconciliation-failed`, `unexpected-failure` (error), `migration-failed`, `integrity-failed` (critical). Diagnostics never contain responses, keys, diagnoses or tokens. A logging failure degrades health and reverses nothing.
 
 ### When a dependency fails
 
