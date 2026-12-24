@@ -894,3 +894,29 @@ Provider: `UUIDGenerator` contract version 1 (`1.0.0-target`), root package `@nu
 Use the synchronous `generate-uuid` operation, `generateUuid(version)` with the owner's selected supported version (4 or 7); where no limiting version is specified, the provider default is 7. Accept only `result.ok === true` with the selected or default supported version, RFC variant 2, canonical lowercase `result.value.text` and matching 16-octet bytes; project the text to any existing owner-local ID-only binding. Do not change existing owner-local signatures or pass business context into the UUID library. No new host business service or provider API is implied.
 
 Refuse the affected new allocation or admission using the owner's existing failure result; do not fabricate an identifier or silently fall back. Map `ok: false` or invalid provider output safely at the owner boundary without disclosing raw identifiers or provider exceptions. The record owner enforces scope and atomic uniqueness; retry a confirmed collision only within its bounded policy, never overwrite, and preserve an already allocated identifier on command replay or import. UUID validity does not grant access, prove existence, or establish trusted time. Test-only substitutes reproduce both successful and failed typed results; operational use requires independently accepted compatible revisions.
+
+
+## Credentials-facing result reliance facet (compatibility 1, additive)
+
+Assessment's approved assessment-results interface provides final assessment outcomes to authorised source consumers. This scoped server projection supplements, not replaces, `getResult` and its history. It does not confer competence, completion, award or credential. No direct dependency on Credentials.
+
+```ts
+export namespace AssessmentCredentialsV1 {
+ export type Scope = {installationId:string;tenantId:string;ownerGroupId:string}
+ export type Ref = {owner:string;type:string;id:string;scope:Scope;revision?:number}
+ export type Input = {result:Ref;subject:Ref;issuer:Ref;purpose:string;asOf?:Instant}
+ export type Projection = { result:Ref; instrument:Ref; subject:Ref; issuer:Ref;
+   attempt:Ref; version:number; current:boolean; determination:'undetermined'|'pass'|'fail'|'not-assessable';
+   publication:'withheld'|'scheduled'|'released'|'withdrawn';
+   finality:'provisional'|'final'|'superseded';
+   reliance:'admissible'|'restricted'|'held'|'invalidated';
+   outcomes:readonly {outcomeRef:ExternalRef;met:boolean|null}[];
+   effectiveAt:Instant;recordedAt:Instant; evidence:readonly Ref[];
+   observedAt:Instant;asOf:Instant;freshUntil:Instant;scope:Scope }
+ export type Answer = {state:'complete';value:Projection}
+   | {state:'partial'|'stale'|'concealed'|'denied'|'unavailable'|'unknown';code:string}
+ export interface Service { getResultForCredential(call:Call,input:Input):Promise<Answer> }
+}
+```
+
+Projection from the same authorised source read as `getResult` (result:read), with independently verified actual owner group, issuer and candidate, immutable result/instrument revisions, qualified observation and current reliance. Input refs never establish caller/scope. No new HTTP route; retain existing result endpoint. Explicit purpose and field permission govern disclosure; concealed/denied protected records indistinguishable. A complete current final released admissible pass or other expressly approved exact outcome may be relied upon solely as an assessment claim; fail/unknown, withheld, held, invalidated, superseded or under-review evidence cannot establish favourable reliance. A historical result never establishes present status. No invented source evidence or freshness; if required metadata cannot be confirmed, return partial/unknown. Corrections, appeal and state-change events trigger authorised lookup, deduplication and gap recovery; no event grants permission or changes a credential directly. Test substitutes reproduce complete, negative, pending, stale, scope mismatch, withdrawal, unknown and corrected revisions. Existing operations and error semantics unchanged; no implementation or release claim.
