@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 1,
+  "profile": "conceptual",
+  "id": "assessment",
+  "name": "Assessment",
+  "description": "Owns reusable assessment instruments, attempts, submissions, marking, moderation, appeals and authoritative assessment-result revisions; does not award qualifications or determine training completion.",
+  "kind": "capability",
+  "subtype": "service",
+  "classification": "domain",
+  "ownership": "domain",
+  "designRecord": "docs/capabilities/assessment/capability-record.md",
+  "provides": [
+    {
+      "id": "instrument-governance",
+      "type": "service",
+      "description": "Validate and govern instrument and rubric revisions."
+    },
+    {
+      "id": "attempt-eligibility",
+      "type": "command",
+      "description": "Evaluate applicable eligibility and control attempt lifecycle."
+    },
+    {
+      "id": "submission-evidence",
+      "type": "command",
+      "description": "Accept or quarantine assessment submissions and evidence references."
+    },
+    {
+      "id": "marking-and-finality",
+      "type": "service",
+      "description": "Record marking, moderation, release and finality decisions."
+    },
+    {
+      "id": "appeals-and-corrections",
+      "type": "service",
+      "description": "Maintain attributable appeal, reassessment and correction lineage."
+    },
+    {
+      "id": "external-evidence-acceptance",
+      "type": "service",
+      "description": "Independently accept or reject external assessment evidence using qualified trust inputs."
+    },
+    {
+      "id": "assessment-results",
+      "type": "query",
+      "description": "Supply authorised result snapshots, provenance and finality."
+    },
+    {
+      "id": "assessment-history",
+      "type": "query",
+      "description": "Supply scoped historical views and export evidence."
+    },
+    {
+      "id": "assessment-change",
+      "type": "event",
+      "description": "Publish committed instrument, attempt, result, appeal, correction and reliance changes."
+    },
+    {
+      "id": "assessment-http",
+      "type": "http-api",
+      "description": "Typed operation HTTP mappings"
+    },
+    {
+      "id": "assessment-errors",
+      "type": "errors",
+      "description": "Source-owned error definitions"
+    },
+    {
+      "id": "assessment-settings",
+      "type": "configuration",
+      "description": "Operational settings declarations"
+    },
+    {
+      "id": "assessment-jobs",
+      "type": "service",
+      "description": "Deadline, release, disposition and reconciliation handlers"
+    },
+    {
+      "id": "assessment-report-source",
+      "type": "query",
+      "description": "Scoped assessment measures"
+    },
+    {
+      "id": "assessment-presentation",
+      "type": "presentation",
+      "description": "Optional assessment workspaces"
+    },
+    {
+      "id": "help-resources",
+      "type": "data",
+      "description": "Contextual help contributions"
+    },
+    {
+      "id": "internationalisation-resources",
+      "type": "data",
+      "description": "Interface message contributions"
+    },
+    {
+      "id": "assessment-discovery",
+      "type": "data",
+      "description": "Permitted discovery projections"
+    },
+    {
+      "id": "assessment-diagnostics",
+      "type": "data",
+      "description": "Diagnostic and accountable evidence definitions and restricted health"
+    }
+  ],
+  "requires": [
+    {
+      "id": "iam-integration",
+      "interface": "caller-resolution",
+      "optional": false,
+      "scope": "Current principal and assurance",
+      "rationale": "Current principal and assurance"
+    },
+    {
+      "id": "iam-integration",
+      "interface": "access-decision-port",
+      "optional": false,
+      "scope": "Current resource authority",
+      "rationale": "Current resource authority"
+    },
+    {
+      "id": "clock",
+      "interface": "current-time",
+      "optional": false,
+      "scope": "Qualified deadlines and timestamps",
+      "rationale": "Qualified deadlines and timestamps"
+    },
+    {
+      "id": "clock",
+      "interface": "temporal-arithmetic",
+      "optional": false,
+      "scope": "Duration and deadline arithmetic",
+      "rationale": "Duration and deadline arithmetic"
+    },
+    {
+      "id": "configuration",
+      "interface": "effective-settings",
+      "optional": false,
+      "scope": "Effective operational settings",
+      "rationale": "Effective operational settings"
+    },
+    {
+      "id": "configuration",
+      "interface": "setting-declaration",
+      "optional": false,
+      "scope": "Settings registration",
+      "rationale": "Settings registration"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-definition-intake",
+      "optional": false,
+      "scope": "Governed assessment policy definitions",
+      "rationale": "Governed assessment policy definitions"
+    },
+    {
+      "id": "policy",
+      "interface": "policy-evaluation",
+      "optional": false,
+      "scope": "Governed assessment rule evaluation",
+      "rationale": "Governed assessment rule evaluation"
+    },
+    {
+      "id": "random-signature",
+      "interface": "generate-uuid",
+      "optional": false,
+      "scope": "Owned identifiers",
+      "rationale": "Owned identifiers"
+    },
+    {
+      "id": "cryptographic",
+      "interface": "content-digests",
+      "optional": false,
+      "scope": "Immutable revision and evidence commitments",
+      "rationale": "Immutable revision and evidence commitments"
+    },
+    {
+      "id": "error-normalisation",
+      "interface": "normalise-error",
+      "optional": false,
+      "scope": "Safe error projection",
+      "rationale": "Safe error projection"
+    },
+    {
+      "id": "audit",
+      "interface": "evidence-intake",
+      "optional": false,
+      "scope": "Mandatory accountable evidence",
+      "rationale": "Mandatory accountable evidence"
+    },
+    {
+      "id": "logging",
+      "interface": "diagnostic-intake",
+      "optional": false,
+      "scope": "Diagnostic delivery",
+      "rationale": "Diagnostic delivery"
+    },
+    {
+      "id": "privacy",
+      "interface": "disclosure-constraint",
+      "optional": false,
+      "scope": "Protected disclosure",
+      "rationale": "Protected disclosure"
+    },
+    {
+      "id": "privacy",
+      "interface": "retention-coordination",
+      "optional": false,
+      "scope": "Rights and disposition",
+      "rationale": "Rights and disposition"
+    },
+    {
+      "id": "scheduler",
+      "interface": "schedule-registration",
+      "optional": false,
+      "scope": "Deadline and reconciliation work",
+      "rationale": "Deadline and reconciliation work"
+    },
+    {
+      "id": "scheduler",
+      "interface": "occurrence-dispatch",
+      "optional": false,
+      "scope": "Scheduled work dispatch",
+      "rationale": "Scheduled work dispatch"
+    },
+    {
+      "id": "message-queue",
+      "interface": "message-handoff",
+      "optional": false,
+      "scope": "Committed event delivery",
+      "rationale": "Committed event delivery"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-request",
+      "optional": false,
+      "scope": "Untrusted content screening",
+      "rationale": "Untrusted content screening"
+    },
+    {
+      "id": "content-security",
+      "interface": "assessment-query",
+      "optional": false,
+      "scope": "Qualified screening result",
+      "rationale": "Qualified screening result"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "qualified-constraint",
+      "optional": true,
+      "scope": "Applicable legal requirements",
+      "rationale": "Applicable legal requirements",
+      "absenceMode": "Only scope with established non-applicability; otherwise hold"
+    },
+    {
+      "id": "legal-compliance",
+      "interface": "hold-instruction",
+      "optional": true,
+      "scope": "Applicable legal holds",
+      "rationale": "Applicable legal holds",
+      "absenceMode": "No affected disposal without qualified hold status"
+    },
+    {
+      "id": "course",
+      "interface": "learning-outcomes",
+      "optional": true,
+      "scope": "Course-linked alignment",
+      "rationale": "Course-linked alignment",
+      "absenceMode": "Standalone only"
+    },
+    {
+      "id": "enrolment",
+      "interface": "enrolment-status",
+      "optional": true,
+      "scope": "Linked eligibility",
+      "rationale": "Linked eligibility",
+      "absenceMode": "Standalone only"
+    },
+    {
+      "id": "verification",
+      "interface": "issuer-trust",
+      "optional": true,
+      "scope": "External evidence reliance",
+      "rationale": "External evidence reliance",
+      "absenceMode": "Native only"
+    },
+    {
+      "id": "integrations",
+      "interface": "provider-operation",
+      "optional": true,
+      "scope": "Remote provider mode",
+      "rationale": "Remote provider mode",
+      "absenceMode": "Native or direct evidence"
+    },
+    {
+      "id": "storage",
+      "interface": "staged-transfer",
+      "optional": true,
+      "scope": "File mode intake",
+      "rationale": "File mode intake",
+      "absenceMode": "No file mode"
+    },
+    {
+      "id": "storage",
+      "interface": "file-delivery",
+      "optional": true,
+      "scope": "File mode delivery",
+      "rationale": "File mode delivery",
+      "absenceMode": "No file mode"
+    },
+    {
+      "id": "media",
+      "interface": "media-reference-admission",
+      "optional": true,
+      "scope": "Media mode",
+      "rationale": "Media mode",
+      "absenceMode": "No media references"
+    },
+    {
+      "id": "publisher",
+      "interface": "publication-query",
+      "optional": true,
+      "scope": "Published content mode",
+      "rationale": "Published content mode",
+      "absenceMode": "Native content"
+    },
+    {
+      "id": "workflow",
+      "interface": "approval-outcome",
+      "optional": true,
+      "scope": "Binding procedures",
+      "rationale": "Binding procedures",
+      "absenceMode": "Only actions without binding procedure"
+    },
+    {
+      "id": "notifications",
+      "interface": "notice-intake",
+      "optional": true,
+      "scope": "Optional notices",
+      "rationale": "Optional notices",
+      "absenceMode": "Workspace/status remains"
+    },
+    {
+      "id": "search",
+      "interface": "search-query",
+      "optional": true,
+      "scope": "Reusable free-text discovery",
+      "rationale": "Reusable free-text discovery",
+      "absenceMode": "Exact/structured filters"
+    },
+    {
+      "id": "theme-manager",
+      "interface": "effective-theme",
+      "optional": true,
+      "scope": "GUI mode",
+      "rationale": "GUI mode",
+      "absenceMode": "Headless"
+    },
+    {
+      "id": "ui",
+      "interface": "component-library",
+      "optional": true,
+      "scope": "GUI mode",
+      "rationale": "GUI mode",
+      "absenceMode": "Headless"
+    },
+    {
+      "id": "localisation",
+      "interface": "translation-handoff",
+      "optional": true,
+      "scope": "Managed translation",
+      "rationale": "Managed translation",
+      "absenceMode": "Manually approved language variants"
+    },
+    {
+      "id": "observability",
+      "interface": "signal-intake",
+      "optional": true,
+      "scope": "Selected monitoring",
+      "rationale": "Selected monitoring",
+      "absenceMode": "Restricted native health remains"
+    }
+  ],
+  "relationships": [
+    {
+      "target": "course",
+      "type": "information-exchange",
+      "rationale": "Conditional outcome/rubric alignment; independent examinations need no Course package."
+    },
+    {
+      "target": "enrolment",
+      "type": "information-exchange",
+      "rationale": "Conditional standing and attempt entitlement; stale required evidence blocks dependent starts."
+    },
+    {
+      "target": "training",
+      "type": "information-exchange",
+      "rationale": "Training independently determines competence and completion from admissible results."
+    },
+    {
+      "target": "qualification",
+      "type": "information-exchange",
+      "rationale": "Qualification independently recognises evidence and makes award decisions."
+    },
+    {
+      "target": "credentials",
+      "type": "information-exchange",
+      "rationale": "Credentials represents authorised source claims; a pass does not automatically authorise issuance."
+    },
+    {
+      "target": "verification",
+      "type": "information-exchange",
+      "rationale": "Qualified issuer trust is input to Assessment's independent evidence acceptance."
+    },
+    {
+      "target": "publisher",
+      "type": "information-exchange",
+      "rationale": "Protected content, evidence bytes and screening remain source-owned."
+    },
+    {
+      "target": "media",
+      "type": "information-exchange",
+      "rationale": "Protected content, evidence bytes and screening remain source-owned."
+    },
+    {
+      "target": "storage",
+      "type": "information-exchange",
+      "rationale": "Protected content, evidence bytes and screening remain source-owned."
+    },
+    {
+      "target": "content-security",
+      "type": "information-exchange",
+      "rationale": "Protected content, evidence bytes and screening remain source-owned."
+    },
+    {
+      "target": "identity",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "authentication",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "authorisation",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "profile",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "configuration",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "privacy",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "legal-compliance",
+      "type": "information-exchange",
+      "rationale": "Trusted identity, assurance, scope, accommodations and policy qualify operations."
+    },
+    {
+      "target": "workflow",
+      "type": "information-exchange",
+      "rationale": "Conditional orchestration, deadlines and delivery do not grade."
+    },
+    {
+      "target": "scheduler",
+      "type": "information-exchange",
+      "rationale": "Conditional orchestration, deadlines and delivery do not grade."
+    },
+    {
+      "target": "clock",
+      "type": "information-exchange",
+      "rationale": "Conditional orchestration, deadlines and delivery do not grade."
+    },
+    {
+      "target": "notifications",
+      "type": "information-exchange",
+      "rationale": "Conditional orchestration, deadlines and delivery do not grade."
+    },
+    {
+      "target": "integrations",
+      "type": "information-exchange",
+      "rationale": "Optional external evidence transport does not confer trust."
+    },
+    {
+      "target": "federation",
+      "type": "information-exchange",
+      "rationale": "Optional external evidence transport does not confer trust."
+    },
+    {
+      "target": "audit",
+      "type": "information-exchange",
+      "rationale": "Evidence, diagnostics and derived analytics remain independently owned."
+    },
+    {
+      "target": "logging",
+      "type": "information-exchange",
+      "rationale": "Evidence, diagnostics and derived analytics remain independently owned."
+    },
+    {
+      "target": "reporting",
+      "type": "information-exchange",
+      "rationale": "Evidence, diagnostics and derived analytics remain independently owned."
+    },
+    {
+      "target": "search",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "message-queue",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "observability",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "error-normalisation",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "random-signature",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "cryptographic",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "theme-manager",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "ui",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "localisation",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "iam-integration",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "events",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "booking",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "attendance",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "gaming",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "help",
+      "type": "information-exchange",
+      "rationale": "Scoped cooperation or source contribution as defined in the assessment design."
+    },
+    {
+      "target": "policy",
+      "type": "information-exchange",
+      "rationale": "Policy owns governed rule custody and evaluation; Assessment owns domain facts, enforcement and outcomes."
+    }
+  ],
+  "governingDecisions": [
+    "ADR-0001",
+    "ADR-0002",
+    "ADR-0005",
+    "ADR-0006",
+    "ADR-0008",
+    "ADR-0009",
+    "ADR-0010",
+    "ADR-0011",
+    "ADR-0012",
+    "ADR-0016",
+    "ADR-0017",
+    "ADR-0018",
+    "ADR-0019",
+    "ADR-0021",
+    "ADR-0022"
+  ],
+  "unresolvedRelationships": [],
+  "presentation": "optional",
+  "implementation": [
+    "typescript",
+    "nuxt-layer"
+  ],
+  "deployment": [
+    "in-process",
+    "worker"
+  ]
+}
